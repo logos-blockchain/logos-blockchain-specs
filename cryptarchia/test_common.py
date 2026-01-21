@@ -59,7 +59,7 @@ def mk_genesis_state(initial_stake_distribution: list[Note]) -> LedgerState:
             ),
         ),
         nonce=bytes(32),
-        commitments={n.commitment() for n in initial_stake_distribution},
+        commitments={n.commitment for n in initial_stake_distribution},
         nullifiers=set(),
     )
 
@@ -72,10 +72,10 @@ def mk_block(
 
     return BlockHeader(
         slot=Slot(slot),
-        parent=parent.id(),
+        parent=parent.id,
         content_size=len(content),
         content_id=Hash(b"CONTENT_ID", content),
-        leader_proof=MockLeaderProof(note, Slot(slot), parent=parent.id()),
+        leader_proof=MockLeaderProof(note, Slot(slot), parent=parent.id),
     )
 
 

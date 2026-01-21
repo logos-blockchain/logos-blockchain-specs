@@ -67,7 +67,7 @@ class TestSync(TestCase):
             peer.on_block(b)
 
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b4.id()])
+        self.assertEqual(peer.forks, [b4.id])
 
         # Start a sync from genesis.
         # Result: The same block tree as the peer's.
@@ -92,7 +92,7 @@ class TestSync(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b4.id()])
+        self.assertEqual(peer.forks, [b4.id])
 
         # Start a sync from a tree:
         # b0 - b1
@@ -123,7 +123,7 @@ class TestSync(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b4.id()])
+        self.assertEqual(peer.forks, [b4.id])
         self.assertEqual(len(peer.ledger_state), 7)
 
         # Start a sync from a tree without the fork:
@@ -179,7 +179,7 @@ class TestSync(TestCase):
         local = Follower(genesis, config)
         sync(local, [peer0, peer1, peer2])
         self.assertEqual(local.tip(), b5)
-        self.assertEqual(local.forks, [b4.id()])
+        self.assertEqual(local.forks, [b4.id])
         self.assertEqual(len(local.ledger_state), 7)
 
     def test_reject_invalid_blocks(self):
@@ -236,7 +236,7 @@ class TestSync(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # And deliberately, add invalid blocks (b6 ~ b7):
         fake_note = Note(sk=2, value=10)
@@ -246,7 +246,7 @@ class TestSync(TestCase):
         apply_invalid_block_to_ledger_state(peer, b7)
         # the tip shouldn't be changed.
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # Start a sync from a tree:
         # b0 - b1 - b3 - b4
@@ -261,8 +261,8 @@ class TestSync(TestCase):
         sync(local, [peer])
         self.assertEqual(local.tip(), peer.tip())
         self.assertEqual(local.forks, peer.forks)
-        self.assertNotIn(b6.id(), local.ledger_state)
-        self.assertNotIn(b7.id(), local.ledger_state)
+        self.assertNotIn(b6.id, local.ledger_state)
+        self.assertNotIn(b7.id, local.ledger_state)
 
 
 class TestSyncFromCheckpoint(TestCase):
@@ -290,7 +290,7 @@ class TestSyncFromCheckpoint(TestCase):
         #
         # Result:
         # b0 - b1 - b2 - b3
-        checkpoint = peer.ledger_state[b2.id()]
+        checkpoint = peer.ledger_state[b2.id]
         local = Follower(genesis, config)
         sync(local, [peer], checkpoint)
         self.assertEqual(local.tip(), peer.tip())
@@ -315,7 +315,7 @@ class TestSyncFromCheckpoint(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b4.id()])
+        self.assertEqual(peer.forks, [b4.id])
 
         # Start a sync from the checkpoint:
         #       checkpoint
@@ -326,7 +326,7 @@ class TestSyncFromCheckpoint(TestCase):
         # b0 - b1 - b2 - b5 == tip
         #    \
         #      b3 - b4
-        checkpoint = peer.ledger_state[b2.id()]
+        checkpoint = peer.ledger_state[b2.id]
         local = Follower(genesis, config)
         sync(local, [peer], checkpoint)
         self.assertEqual(local.tip(), peer.tip())
@@ -367,11 +367,11 @@ class TestSyncFromCheckpoint(TestCase):
         # b0 - b1 - b2 - b5 == tip
         #    \
         #      b3 - b4
-        checkpoint = peer1.ledger_state[b4.id()]
+        checkpoint = peer1.ledger_state[b4.id]
         local = Follower(genesis, config)
         sync(local, [peer0, peer1], checkpoint)
         self.assertEqual(local.tip(), b5)
-        self.assertEqual(local.forks, [b4.id()])
+        self.assertEqual(local.forks, [b4.id])
         self.assertEqual(len(local.ledger_state.keys()), 7)
 
     def test_reject_invalid_blocks_from_backfilling_fork(self):
@@ -392,7 +392,7 @@ class TestSyncFromCheckpoint(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # And deliberately, add invalid blocks (b6 ~ b7):
         fake_note = Note(sk=2, value=10)
@@ -401,7 +401,7 @@ class TestSyncFromCheckpoint(TestCase):
         apply_invalid_block_to_ledger_state(peer, b7)
         # the tip shouldn't be changed.
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # Start a sync from a checkpoint where all anscestors are valid:
         #            checkpoint
@@ -412,13 +412,13 @@ class TestSyncFromCheckpoint(TestCase):
         # b0 - b1 - b3 - b4 - b5 == tip
         #    \
         #      b2
-        checkpoint = peer.ledger_state[b4.id()]
+        checkpoint = peer.ledger_state[b4.id]
         local = Follower(genesis, config)
         sync(local, [peer], checkpoint)
         self.assertEqual(local.tip(), peer.tip())
         self.assertEqual(local.forks, peer.forks)
-        self.assertNotIn(b6.id(), local.ledger_state)
-        self.assertNotIn(b7.id(), local.ledger_state)
+        self.assertNotIn(b6.id, local.ledger_state)
+        self.assertNotIn(b7.id, local.ledger_state)
 
     def test_reject_invalid_blocks_from_backfilling_checkpoint_chain(self):
         # Prepare a peer with invalid blocks in a fork:
@@ -438,7 +438,7 @@ class TestSyncFromCheckpoint(TestCase):
         for b in [b0, b1, b2, b3, b4, b5]:
             peer.on_block(b)
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # And deliberately, add invalid blocks (b6 ~ b7):
         fake_note = Note(sk=2, value=10)
@@ -447,7 +447,7 @@ class TestSyncFromCheckpoint(TestCase):
         apply_invalid_block_to_ledger_state(peer, b7)
         # the tip shouldn't be changed.
         self.assertEqual(peer.tip(), b5)
-        self.assertEqual(peer.forks, [b2.id()])
+        self.assertEqual(peer.forks, [b2.id])
 
         # Start a sync from a checkpoint where some anscestors are invalid:
         # ()          checkpoint
@@ -455,7 +455,7 @@ class TestSyncFromCheckpoint(TestCase):
         #   () - () - (invalid_b7)
         #
         # Result: `InvalidBlockTree` exception
-        checkpoint = peer.ledger_state[b7.id()]
+        checkpoint = peer.ledger_state[b7.id]
         local = Follower(genesis, config)
         with self.assertRaises(InvalidBlockFromBackfillFork):
             sync(local, [peer], checkpoint)
@@ -464,4 +464,4 @@ class TestSyncFromCheckpoint(TestCase):
 def apply_invalid_block_to_ledger_state(follower: Follower, block: BlockHeader):
     state = follower.ledger_state[block.parent].copy()
     state.apply(block)
-    follower.ledger_state[block.id()] = state
+    follower.ledger_state[block.id] = state

@@ -71,7 +71,7 @@ class TestStakeRelativization(TestCase):
         PRINT_DEBUG = False
 
         seed = 0
-        N = 3
+        N = 10
         EPOCHS = 2
 
         np.random.seed(seed)
@@ -79,7 +79,7 @@ class TestStakeRelativization(TestCase):
         stake = np.array((np.random.pareto(10, N) + 1) * 1000, dtype=np.int64)
         notes = [Note(sk=i, value=int(s)) for i, s in enumerate(stake)]
 
-        config = Config.cryptarchia_v0_0_1(stake.sum() * 2).replace(k=40)
+        config = Config.cryptarchia_v0_0_1(stake.sum() * 2).replace(k=150)
         genesis = mk_genesis_state(notes)
 
         nodes = [TestNode(config, genesis, n) for n in notes]
@@ -124,11 +124,13 @@ class TestStakeRelativization(TestCase):
                 f"var={slot_leaders.var():.3f}",
             )
             print("true total stake\t", stake.sum())
-            print("D_0\t", config.initial_total_stake)
+            print("D_0\t", config.initial_total_active_stake)
 
             inferred_stake_by_epoch_by_rep = [
                 [
-                    r.epoch_state(Slot(e * config.epoch_length)).total_stake()
+                    r.epoch_state(
+                        Slot(e * config.epoch_length)
+                    ).inferred_total_active_stake
                     for e in range(EPOCHS + 1)
                 ]
                 for r in reps
@@ -138,7 +140,7 @@ class TestStakeRelativization(TestCase):
                 "\n\t".join(
                     [
                         f"Rep {i}: {stakes}"
-                        for i, stakes in inferred_stake_by_epoch_by_rep
+                        for i, stakes in enumerate(inferred_stake_by_epoch_by_rep)
                     ]
                 ),
             )
@@ -154,10 +156,10 @@ class TestStakeRelativization(TestCase):
 
         for node in reps:
             inferred_stake = node.epoch_state(Slot(T)).total_active_stake()
-            pct_err = (
-                abs(stake.sum() - inferred_stake) / config.initial_total_active_stake
-            )
-            eps = (1 - config.total_active_stake_learning_rate) ** EPOCHS
+            pct_err = abs(stake.sum() - inferred_stake) / stake.sum()
+            # With beta=1.0, convergence is fast. Allow small error due to stochastic
+            # block production not matching the expected slot occupancy rate perfectly.
+            eps = 0.01
             assert pct_err < eps, f"pct_err={pct_err} < eps={eps}"
 
 

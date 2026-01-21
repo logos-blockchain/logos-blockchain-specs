@@ -39,8 +39,8 @@ def sync(local: Follower, peers: list[Follower], checkpoint: LedgerState | None 
             num_blocks += 1
             # Reject blocks that have been rejected in the past
             # or whose parent has been rejected.
-            if {block.id(), block.parent} & rejected_blocks:
-                rejected_blocks.add(block.id())
+            if {block.id, block.parent} & rejected_blocks:
+                rejected_blocks.add(block.id)
                 continue
 
             try:
@@ -49,7 +49,7 @@ def sync(local: Follower, peers: list[Follower], checkpoint: LedgerState | None 
             except ParentNotFound:
                 orphans.add(block)
             except Exception:
-                rejected_blocks.add(block.id())
+                rejected_blocks.add(block.id)
 
         # Finish the sync process if no block has been fetched,
         # which means that no peer has a tip ahead of the local tip.
@@ -63,14 +63,11 @@ def sync(local: Follower, peers: list[Follower], checkpoint: LedgerState | None 
             # Skip the orphan block if it has been processed during the previous backfillings
             # (i.e. if it has been already added to the local block tree).
             # Or, skip if it has been rejected during the previous backfillings.
-            if (
-                orphan.id() not in local.ledger_state
-                and orphan.id() not in rejected_blocks
-            ):
+            if orphan.id not in local.ledger_state and orphan.id not in rejected_blocks:
                 try:
                     backfill_fork(local, orphan, block_fetcher)
                 except InvalidBlockFromBackfillFork as e:
-                    rejected_blocks.update(block.id() for block in e.invalid_suffix)
+                    rejected_blocks.update(block.id for block in e.invalid_suffix)
 
 
 def backfill_fork(
@@ -83,7 +80,7 @@ def backfill_fork(
 
     suffix = find_missing_part(
         local,
-        block_fetcher.fetch_chain_backward(fork_tip.id(), local),
+        block_fetcher.fetch_chain_backward(fork_tip.id, local),
     )
 
     # Add blocks in the fork suffix with applying fork choice rule.
@@ -105,7 +102,7 @@ def find_missing_part(
 
     suffix: list[BlockHeader] = []
     for block in fork:
-        if block.id() in local.ledger_state:
+        if block.id in local.ledger_state:
             break
         suffix.append(block)
     suffix.reverse()
@@ -167,7 +164,7 @@ class BlockFetcher:
         # First, try to iterate the chain from the local block tree.
         for block in iter_chain_blocks(id, local.ledger_state):
             yield block
-            if block.id() == local.genesis_state.block.id():
+            if block.id == local.genesis_state.block.id:
                 return
             id = block.parent
 
@@ -175,7 +172,7 @@ class BlockFetcher:
         for peer in self.peers:
             for block in iter_chain_blocks(id, peer.ledger_state):
                 yield block
-                if block.id() == local.genesis_state.block.id():
+                if block.id == local.genesis_state.block.id:
                     return
                 id = block.parent
 
