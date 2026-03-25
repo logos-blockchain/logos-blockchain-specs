@@ -96,7 +96,7 @@ class TestLedgerStateUpdate(TestCase):
         follower.on_block(block_2)
         assert follower.tip() == block_1
         assert len(follower.forks) == 1, f"{len(follower.forks)}"
-        assert follower.forks[0] == block_2.id()
+        assert follower.forks[0] == block_2.id
 
         # note_2 wins slot 1 and chooses to extend from block_1
         # note_3 also wins slot 1 and but chooses to extend from block_2
@@ -107,7 +107,7 @@ class TestLedgerStateUpdate(TestCase):
         follower.on_block(block_4)
         assert follower.tip() == block_3
         assert len(follower.forks) == 1, f"{len(follower.forks)}"
-        assert follower.forks[0] == block_4.id()
+        assert follower.forks[0] == block_4.id
 
         # note_4 wins slot 1 and but chooses to extend from block_2 as well
         # The block is accepted. A new fork is created "from the block_2".
@@ -115,8 +115,8 @@ class TestLedgerStateUpdate(TestCase):
         follower.on_block(block_5)
         assert follower.tip() == block_3
         assert len(follower.forks) == 2, f"{len(follower.forks)}"
-        assert follower.forks[0] == block_4.id()
-        assert follower.forks[1] == block_5.id()
+        assert follower.forks[0] == block_4.id
+        assert follower.forks[1] == block_5.id
 
         # A block based on an unknown parent is not accepted.
         # Nothing changes from the local chain and forks.
@@ -126,8 +126,8 @@ class TestLedgerStateUpdate(TestCase):
             follower.on_block(block_6)
         assert follower.tip() == block_3
         assert len(follower.forks) == 2, f"{len(follower.forks)}"
-        assert follower.forks[0] == block_4.id()
-        assert follower.forks[1] == block_5.id()
+        assert follower.forks[0] == block_4.id
+        assert follower.forks[1] == block_5.id
 
     def test_epoch_transition(self):
         leader_notes = [Note(sk=i, value=100) for i in range(4)]
@@ -170,8 +170,8 @@ class TestLedgerStateUpdate(TestCase):
             follower.on_block(block_4)
         assert follower.tip() == block_3
         # then we add the note to "commitments" associated with slot 9
-        follower.ledger_state[block_2.id()].commitments.add(
-            Note(sk=4, value=100).commitment()
+        follower.ledger_state[block_2.id].commitments.add(
+            Note(sk=4, value=100).commitment
         )
         follower.on_block(block_4)
         assert follower.tip() == block_4
@@ -196,7 +196,7 @@ class TestLedgerStateUpdate(TestCase):
 
         # but the a new note is ineligible
         note_new = Note(sk=1, value=10)
-        follower.tip_state().commitments.add(note_new.commitment())
+        follower.tip_state().commitments.add(note_new.commitment)
         block_3_new = mk_block(slot=2, parent=block_2, note=note_new)
         with self.assertRaises(InvalidLeaderProof):
             follower.on_block(block_3_new)
@@ -220,7 +220,7 @@ class TestLedgerStateUpdate(TestCase):
 
         # mint a new note to be used for leader elections in upcoming epochs
         note_new = Note(sk=1, value=10)
-        follower.ledger_state[block_0_0.id()].commitments.add(note_new.commitment())
+        follower.ledger_state[block_0_0.id].commitments.add(note_new.commitment)
 
         # the new note is not yet eligible for elections
         block_0_1_attempt = mk_block(slot=1, parent=block_0_0, note=note_new)
