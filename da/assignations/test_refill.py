@@ -2,7 +2,7 @@ import random
 from itertools import chain
 from typing import List, Counter
 from unittest import TestCase
-from da.assignations.refill import calculate_subnetwork_assignations, Assignations, DeclarationId
+from da.assignations.refill import calculate_subnetwork_assignations, Assignations, ProviderId
 
 
 class TestRefill(TestCase):
@@ -71,21 +71,21 @@ class TestRefill(TestCase):
 
 
     @classmethod
-    def mutate_nodes(cls, nodes: List[DeclarationId], count: int):
+    def mutate_nodes(cls, nodes: List[ProviderId], count: int):
         assert count < len(nodes)
         for i in random.choices(list(range(len(nodes))), k=count):
             nodes[i] = random.randbytes(32)
 
     @classmethod
-    def expand_nodes(cls, nodes: List[DeclarationId], count: int) -> List[DeclarationId]:
+    def expand_nodes(cls, nodes: List[ProviderId], count: int) -> List[ProviderId]:
         return [*nodes, *(random.randbytes(32) for _ in range(count))]
 
     @classmethod
-    def shrink_nodes(cls, nodes: List[DeclarationId], count: int) -> List[DeclarationId]:
+    def shrink_nodes(cls, nodes: List[ProviderId], count: int) -> List[ProviderId]:
         return list(random.sample(nodes, k=count))
 
 
-    def assert_assignations(self, assignations: Assignations, nodes: List[DeclarationId], replication_factor: int):
+    def assert_assignations(self, assignations: Assignations, nodes: List[ProviderId], replication_factor: int):
         self.assertEqual(
             len(set(chain.from_iterable(assignations))),
             len(nodes),
